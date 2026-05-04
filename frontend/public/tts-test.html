@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TTS Test</title>
+</head>
+<body style="font-family: Arial; max-width: 600px; margin: 50px auto; padding: 20px;">
+  <h1>🔊 Text-to-Speech Test</h1>
+  
+  <div style="margin: 20px 0;">
+    <button onclick="testBrowser()" style="padding: 15px 30px; font-size: 16px; margin: 10px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer;">
+      🎤 Test Browser TTS
+    </button>
+    
+    <button onclick="testWebAPI()" style="padding: 15px 30px; font-size: 16px; margin: 10px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer;">
+      🌐 Test Web API
+    </button>
+    
+    <button onclick="testAudio()" style="padding: 15px 30px; font-size: 16px; margin: 10px; background: #9c27b0; color: white; border: none; border-radius: 5px; cursor: pointer;">
+      🔔 Test Audio Element
+    </button>
+  </div>
+
+  <div id="status" style="padding: 15px; margin: 20px 0; border-radius: 5px; display: none;"></div>
+
+  <div id="debug" style="background: #f0f0f0; padding: 15px; border-radius: 5px; font-size: 14px;">
+    <h3>Debug Info:</h3>
+    <p><strong>Speech Synthesis:</strong> <span id="speech-support"></span></p>
+    <p><strong>Available Voices:</strong> <span id="voice-count"></span></p>
+    <p><strong>Audio Support:</strong> <span id="audio-support"></span></p>
+  </div>
+
+  <script>
+    // Initialize
+    document.getElementById('speech-support').textContent = typeof speechSynthesis !== 'undefined' ? '✅ Yes' : '❌ No';
+    document.getElementById('audio-support').textContent = typeof Audio !== 'undefined' ? '✅ Yes' : '❌ No';
+    
+    // Load voices
+    const synth = window.speechSynthesis;
+    synth.onvoiceschanged = () => {
+      const voices = synth.getVoices();
+      document.getElementById('voice-count').textContent = voices.length;
+      console.log('Voices:', voices.map(v => v.name));
+    };
+    setTimeout(() => {
+      const voices = synth.getVoices();
+      document.getElementById('voice-count').textContent = voices.length;
+    }, 1000);
+
+    function showStatus(message, type) {
+      const status = document.getElementById('status');
+      status.textContent = message;
+      status.style.display = 'block';
+      status.style.backgroundColor = type === 'error' ? '#ffebee' : (type === 'success' ? '#c8e6c9' : '#e3f2fd');
+      status.style.color = type === 'error' ? '#c62828' : (type === 'success' ? '#2e7d32' : '#1565c0');
+    }
+
+    function testBrowser() {
+      showStatus('Testing Browser TTS...', 'info');
+      
+      if (!speechSynthesis) {
+        showStatus('❌ Browser TTS not supported', 'error');
+        return;
+      }
+
+      const voices = synth.getVoices();
+      if (voices.length === 0) {
+        showStatus('⚠️ No voices available. Browser TTS won\'t work.', 'error');
+        return;
+      }
+
+      synth.cancel();
+      const utterance = new SpeechSynthesisUtterance('Hello! Can you hear me? This is a test of browser text-to-speech.');
+      utterance.voice = voices.find(v => v.lang.includes('en')) || voices[0];
+      utterance.rate = 1;
+      
+      utterance.onstart = () => showStatus('🔊 Speaking with Browser TTS...', 'success');
+      utterance.onend = () => showStatus('✅ Speech completed', 'success');
+      utterance.onerror = (e) => showStatus('❌ Error: ' + e.error, 'error');
+      
+      synth.speak(utterance);
+    }
+
+    function testWebAPI() {
+      showStatus('Testing Web API...', 'info');
+      
+      const text = 'Hello! Can you hear me? This is a test of web API text-to-speech.';
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=en&client=tw-ob`;
+      
+      const audio = new Audio(url);
+      
+      audio.oncanplaythrough = () => showStatus('🔊 Audio loaded, playing...', 'success');
+      audio.onended = () => showStatus('✅ Playback completed', 'success');
+      audio.onerror = (e) => showStatus('❌ Error: ' + e.type, 'error');
+      
+      audio.play().catch(err => {
+        showStatus('❌ Playback failed: ' + err.message, 'error');
+      });
+    }
+
+    function testAudio() {
+      showStatus('Testing Audio Element...', 'info');
+      
+      // Create a simple beep tone
+      const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      oscillator.frequency.value = 440; // A4 note
+      oscillator.type = 'sine';
+      gainNode.gain.value = 0.5;
+      
+      oscillator.start();
+      showStatus('🔔 Playing test tone...', 'success');
+      
+      setTimeout(() => {
+        oscillator.stop();
+        showStatus('✅ Test tone completed', 'success');
+      }, 500);
+    }
+  </script>
+</body>
+</html>

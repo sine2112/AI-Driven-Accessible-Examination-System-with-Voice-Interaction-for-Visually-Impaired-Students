@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>TTS Test</title>
+  <style>
+    body { font-family: Arial; padding: 30px; background: #f0f0f0; }
+    button { padding: 15px 30px; font-size: 18px; margin: 10px;
+             border: none; border-radius: 8px; cursor: pointer; }
+    .log { background: #fff; padding: 15px; border-radius: 8px;
+           margin-top: 20px; min-height: 100px; white-space: pre-wrap; }
+    .ok  { color: green; } .err { color: red; }
+  </style>
+</head>
+<body>
+  <h2>🔊 TTS Audio Test</h2>
+
+  <button style="background:#4CAF50;color:#fff" onclick="testFetch()">
+    Test 1: Fetch + Blob (NEW METHOD)
+  </button>
+  <button style="background:#2196F3;color:#fff" onclick="testDirect()">
+    Test 2: Direct Audio src
+  </button>
+  <button style="background:#9C27B0;color:#fff" onclick="testBrowser()">
+    Test 3: Browser Speech
+  </button>
+  <button style="background:#f44336;color:#fff" onclick="clearLog()">
+    Clear
+  </button>
+
+  <div class="log" id="log">Ready...\n</div>
+
+<script>
+const log = (msg, type='') => {
+  const d = document.getElementById('log');
+  const span = document.createElement('span');
+  span.className = type;
+  span.textContent = new Date().toLocaleTimeString() + ' ' + msg + '\n';
+  d.appendChild(span);
+  d.scrollTop = d.scrollHeight;
+  console.log(msg);
+};
+const clearLog = () => document.getElementById('log').innerHTML = '';
+
+// ── Test 1: Fetch as blob (what TakeExam.js uses) ─────────────────────────
+async function testFetch() {
+  log('=== Test 1: Fetch + Blob ===');
+  const text = 'Hello student. Question one. What is the capital of France? Options: A Paris. B London. C Berlin. Press 1 2 3 to select.';
+  const url  = `http://localhost:5000/api/tts/speak?text=${encodeURIComponent(text)}&lang=en`;
+  log('URL: ' + url);
+
+  try {
+    log('Fetching...');
+    const res = await fetch(url);
+    log(`Status: ${res.status}`);
+    log(`Content-Type: ${res.headers.get('content-type')}`);
+
+    if (!res.ok) {
+      const txt = await res.text();
+      log('ERROR body: ' + txt, 'err');
+      return;
+    }
+
+    const blob = await res.blob();
+    log(`Blob size: ${blob.size} bytes`, blob.size > 100 ? 'ok' : 'err');
+    log(`Blob type: ${blob.type}`);
+
+    if (blob.size < 100) {
+      log('Blob too small!', 'err');
+      return;
+    }
+
+    const audioUrl = URL.createObjectURL(blob);
+    const audio    = new Audio(audioUrl);
+
+    audio.onplay    = () => log('▶️ PLAYING!', 'ok');
+    audio.onended   = () => { log('✅ DONE!', 'ok'); URL.revokeObjectURL(audioUrl); };
+    audio.onerror   = (e) => { log('❌ Audio error: ' + e.type, 'err'); URL.revokeObjectURL(audioUrl); };
+    audio.oncanplay = () => log('Audio ready to play');
+
+    log('Calling audio.play()...');
+    const p = audio.play();
+    if (p) {
+      p.then(() => log('play() resolved', 'ok'))
+       .catch(e => log('play() rejected: ' + e.message, 'err'));
+    }
+  } catch(e) {
+    log('EXCEPTION: ' + e.message, 'err');
+  }
+}
+
+// ── Test 2: Direct Audio element ──────────────────────────────────────────
+function testDirect() {
+  log('=== Test 2: Direct src ===');
+  const text = 'Testing direct audio source method';
+  const url  = `http://localhost:5000/api/tts/speak?text=${encodeURIComponent(text)}&lang=en`;
+
+  const audio = new Audio(url);
+  audio.onplay    = () => log('▶️ PLAYING!', 'ok');
+  audio.onended   = () => log('✅ DONE!', 'ok');
+  audio.onerror   = (e) => log('❌ Error: ' + e.type, 'err');
+  audio.oncanplay = () => log('Can play');
+  audio.load();
+  audio.play()
+    .then(()  => log('play() OK', 'ok'))
+    .catch(e  => log('play() failed: ' + e.message, 'err'));
+}
+
+// ── Test 3: Browser speech ────────────────────────────────────────────────
+function testBrowser() {
+  log('=== Test 3: Browser Speech ===');
+  if (!window.speechSynthesis) {
+    log('❌ speechSynthesis not supported', 'err');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(
+    'Hello student. This is browser speech synthesis. It works without a server.'
+  );
+  u.rate = 0.9; u.lang = 'en-US'; u.volume = 1.0;
+  u.onstart  = () => log('▶️ Browser speaking!', 'ok');
+  u.onend    = () => log('✅ Browser done!', 'ok');
+  u.onerror  = e  => log('❌ Browser error: ' + e.error, 'err');
+  window.speechSynthesis.speak(u);
+  log('speechSynthesis.speak() called');
+}
+</script>
+</body>
+</html>
+<script>
+// Auto-test on load
+window.onload = () => {
+  console.log('Page loaded - click buttons to test');
+  // Auto-run test 2 (direct src - known to work)
+  setTimeout(() => {
+    document.querySelector('button:nth-child(2)').click();
+  }, 1000);
+};
+</script>

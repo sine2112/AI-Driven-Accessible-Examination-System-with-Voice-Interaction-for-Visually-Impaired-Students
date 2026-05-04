@@ -1,0 +1,11 @@
+{
+  "watch": ["*.js", "routes", "controllers", "middleware", "config"],
+  "ext": "js,json",
+  "ignore": [
+    "whisper-venv/**",
+    "node_modules/**",
+    "temp/**",
+    "*.py"
+  ],
+  "delay": "1000"
+}
