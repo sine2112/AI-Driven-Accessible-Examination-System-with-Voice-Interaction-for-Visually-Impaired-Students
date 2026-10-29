@@ -3,13 +3,13 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import axios from 'axios';
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
 function CreateExam() {
   const navigate = useNavigate();
   const location = useLocation();
   const { getToken } = useAuth();
-  
+
   const [currentStep, setCurrentStep] = useState(1);
   const [examId, setExamId] = useState(null);
   const [isEditMode, setIsEditMode] = useState(false);
@@ -37,7 +37,7 @@ function CreateExam() {
       const response = await axios.get(`${API_URL}/exams/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      
+
       setExamData({
         title: response.data.title,
         description: response.data.description || '',
@@ -56,7 +56,7 @@ function CreateExam() {
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const editId = params.get('edit');
-    
+
     if (editId) {
       setIsEditMode(true);
       setExamId(editId);
@@ -67,7 +67,7 @@ function CreateExam() {
 
   const handleExamSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!examData.title.trim()) {
       alert('❌ Please enter exam title');
       return;
@@ -367,22 +367,7 @@ function CreateExam() {
 
   return (
     <div style={styles.container}>
-      <style>{`
-        input:focus, textarea:focus, select:focus {
-          outline: none;
-          border-color: #667eea;
-          box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-        .btn-primary:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-        }
-        .btn-success:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
-        }
-        .btn-danger:hover { background: #c82333; }
-      `}</style>
+      <style>{` input:focus, textarea:focus, select:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); } .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4); } .btn-success:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4); } .btn-danger:hover { background: #c82333; } `}</style>
 
       <div style={styles.header}>
         <h1 style={{ margin: 0, fontSize: '32px' }}>

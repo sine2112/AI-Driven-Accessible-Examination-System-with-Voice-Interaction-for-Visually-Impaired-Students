@@ -19,10 +19,11 @@ function Navbar() {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: '15px 30px',
+    padding: '10px 30px',
     backgroundColor: '#1a237e',
     color: '#fff',
     flexWrap: 'wrap',
+    boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
   };
 
   const linkStyle = {
@@ -35,10 +36,46 @@ function Navbar() {
 
   return (
     <nav style={navStyle} role="navigation" aria-label="Main navigation">
-      <Link to="/" style={{ ...linkStyle, fontSize: '20px' }}>
-        ♿ Accessible Exam System
+
+      {/* ── Logo Section ── */}
+      <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
+        <img
+          src="/logo.png"
+          alt="Dilla University Logo"
+          style={{
+            width: '55px',
+            height: '55px',
+            borderRadius: '50%',
+            objectFit: 'cover',
+            border: '3px solid #FFD700',
+            boxShadow: '0 0 12px rgba(255,215,0,0.6)',
+            backgroundColor: '#fff',
+          }}
+          onError={(e) => { e.target.style.display = 'none'; }}
+        />
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+          <span style={{
+            color: '#FFD700',
+            fontSize: '17px',
+            fontWeight: 'bold',
+            letterSpacing: '1px',
+            lineHeight: '1.2',
+            textShadow: '1px 1px 3px rgba(0,0,0,0.4)',
+          }}>
+            🎓 Dilla University
+          </span>
+          <span style={{
+            color: '#fff',
+            fontSize: '12px',
+            opacity: '0.9',
+            letterSpacing: '0.5px',
+          }}>
+            ♿ Accessible Exam System
+          </span>
+        </div>
       </Link>
 
+      {/* ── Navigation Links ── */}
       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
         {!currentUser ? (
           <>
@@ -53,25 +90,21 @@ function Navbar() {
                 <Link to="/my-results" style={linkStyle}>My Results</Link>
               </>
             )}
-
             {userRole === 'instructor' && (
               <>
                 <Link to="/instructor-dashboard" style={linkStyle}>Dashboard</Link>
                 <Link to="/create-exam" style={linkStyle}>Create Exam</Link>
               </>
             )}
-
             {userRole === 'admin' && (
               <>
                 <Link to="/admin-dashboard" style={linkStyle}>Dashboard</Link>
                 <Link to="/manage-users" style={linkStyle}>Manage Users</Link>
               </>
             )}
-
             <span style={{ margin: '0 15px', fontSize: '14px' }}>
               ({userRole}) {currentUser.email}
             </span>
-
             <button
               onClick={handleLogout}
               aria-label="Logout"

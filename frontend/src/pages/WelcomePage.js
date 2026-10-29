@@ -1,25 +1,8 @@
-import React, { useEffect, useCallback } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
 
 function WelcomePage() {
-  const navigate  = useNavigate();
-  const { currentUser, userData, loading } = useAuth();
-
-  // If already logged in redirect to correct page
-  const redirectByRole = useCallback((role) => {
-    if (role === 'admin')      navigate('/admin-dashboard',      { replace: true });
-    else if (role === 'instructor') navigate('/instructor-dashboard', { replace: true });
-    else if (role === 'student')    navigate('/my-exams',             { replace: true });
-  }, [navigate]);
-
-  useEffect(() => {
-    if (!loading && currentUser && userData) {
-      redirectByRole(userData.role);
-    }
-  }, [loading, currentUser, userData, redirectByRole]);
-
-  if (loading) return null;
+  const navigate = useNavigate();
 
   return (
     <div style={{
@@ -34,9 +17,10 @@ function WelcomePage() {
     }}>
 
       {/* Floating background icons */}
-      <div style={{ position:'absolute', top:0, left:0,
-                    right:0, bottom:0, pointerEvents:'none',
-                    zIndex: 1 }}>
+      <div style={{
+        position: 'absolute', top: 0, left: 0,
+        right: 0, bottom: 0, pointerEvents: 'none', zIndex: 1,
+      }}>
         {['📚','✏️','🎓','📝','🔊','♿','🎤','⭐'].map((icon, i) => (
           <span key={i} style={{
             position: 'absolute',
@@ -60,13 +44,45 @@ function WelcomePage() {
         width: '100%',
       }}>
 
-        {/* Logo */}
-        <div style={{ fontSize: '90px', marginBottom: '10px',
-                      animation: 'pulse 3s ease infinite' }}>
-          ♿
+        {/* ── Dilla University Logo ── */}
+        <div style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          marginBottom: '25px',
+          animation: 'fadeInUp 0.8s ease',
+        }}>
+          <div style={{
+            width: '120px',
+            height: '120px',
+            borderRadius: '50%',
+            border: '4px solid #FFD700',
+            boxShadow: '0 0 25px rgba(255,215,0,0.7), 0 0 50px rgba(255,215,0,0.3)',
+            overflow: 'hidden',
+            backgroundColor: '#fff',
+            marginBottom: '12px',
+          }}>
+            <img
+              src="/logo.png"
+              alt="Dilla University Logo"
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+              }}
+              onError={(e) => { e.target.style.display = 'none'; }}
+            />
+          </div>
+          <span style={{
+            color: '#FFD700',
+            fontSize: '22px',
+            fontWeight: 'bold',
+            letterSpacing: '2px',
+            textShadow: '2px 2px 8px rgba(0,0,0,0.5)',
+          }}>
+            🎓 Dilla University
+          </span>
         </div>
-        <div style={{ fontSize: '40px', marginTop: '-20px',
-                      marginBottom: '15px' }}>📚</div>
 
         {/* Title */}
         <h1 style={{
@@ -94,18 +110,26 @@ function WelcomePage() {
           gap: '18px', marginBottom: '50px',
         }}>
           {[
-            { icon:'🔊', title:'Voice-Based Exams',
-              desc:'Questions read aloud with AI voice technology',
-              color:'#4CAF50' },
-            { icon:'🎤', title:'Voice Answers',
-              desc:'Record answers using Whisper AI transcription',
-              color:'#2196F3' },
-            { icon:'⌨️', title:'Keyboard Navigation',
-              desc:'Full keyboard control for visually impaired students',
-              color:'#9C27B0' },
-            { icon:'📊', title:'Instant Results',
-              desc:'Auto-graded with detailed performance feedback',
-              color:'#FF9800' },
+            {
+              icon: '🔊', title: 'Voice-Based Exams',
+              desc: 'Questions read aloud with AI voice technology',
+              color: '#4CAF50',
+            },
+            {
+              icon: '🎤', title: 'Voice Answers',
+              desc: 'Record answers using Whisper AI transcription',
+              color: '#2196F3',
+            },
+            {
+              icon: '⌨️', title: 'Keyboard Navigation',
+              desc: 'Full keyboard control for visually impaired students',
+              color: '#9C27B0',
+            },
+            {
+              icon: '📊', title: 'Instant Results',
+              desc: 'Auto-graded with detailed performance feedback',
+              color: '#FF9800',
+            },
           ].map((f, i) => (
             <div key={i} style={{
               backgroundColor: 'rgba(255,255,255,0.12)',
@@ -118,12 +142,16 @@ function WelcomePage() {
               <div style={{ fontSize: '40px', marginBottom: '10px' }}>
                 {f.icon}
               </div>
-              <h3 style={{ margin: '0 0 8px', fontSize: '17px',
-                           color: f.color, fontWeight: 'bold' }}>
+              <h3 style={{
+                margin: '0 0 8px', fontSize: '17px',
+                color: f.color, fontWeight: 'bold',
+              }}>
                 {f.title}
               </h3>
-              <p style={{ margin: 0, fontSize: '13px',
-                          color: '#e3f2fd', lineHeight: '1.5' }}>
+              <p style={{
+                margin: 0, fontSize: '13px',
+                color: '#e3f2fd', lineHeight: '1.5',
+              }}>
                 {f.desc}
               </p>
             </div>
@@ -194,8 +222,11 @@ function WelcomePage() {
           </p>
         </div>
 
-        <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '13px', marginTop: '10px' }}>
-          © 2025 Accessible Exam System | Designed for All Students
+        <p style={{
+          color: 'rgba(255,255,255,0.5)',
+          fontSize: '13px', marginTop: '10px',
+        }}>
+          © 2025 Dilla University | Accessible Exam System | Designed for All Students
         </p>
       </div>
 
@@ -210,8 +241,8 @@ function WelcomePage() {
           50%      { transform: translateY(-18px); }
         }
         @keyframes fadeInUp {
-          from { opacity:0; transform:translateY(25px); }
-          to   { opacity:1; transform:translateY(0); }
+          from { opacity: 0; transform: translateY(25px); }
+          to   { opacity: 1; transform: translateY(0); }
         }
         @keyframes pulse {
           0%,100% { transform: scale(1); }

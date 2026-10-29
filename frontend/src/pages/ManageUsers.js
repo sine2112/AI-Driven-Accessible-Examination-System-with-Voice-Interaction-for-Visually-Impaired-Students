@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import axios from 'axios';
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
 function ManageUsers() {
   const { getToken } = useAuth();
@@ -40,7 +40,7 @@ function ManageUsers() {
 
   const deleteUser = async (uid) => {
     if (!window.confirm('Are you sure you want to delete this user?')) return;
-    
+
     try {
       const token = await getToken();
       await axios.delete(`${API_URL}/auth/users/${uid}`, {

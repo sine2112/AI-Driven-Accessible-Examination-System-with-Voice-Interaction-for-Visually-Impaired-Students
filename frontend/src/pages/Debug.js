@@ -7,7 +7,7 @@ function Debug() {
 
   useEffect(() => {
     const synth = window.speechSynthesis;
-    
+
     const updateVoices = () => {
       const availableVoices = synth.getVoices();
       console.log('=== AVAILABLE VOICES ===');
@@ -139,7 +139,8 @@ sudo apt-get install speech-dispatcher espeak`}
             <strong>Start Speech Dispatcher Service:</strong>
             <pre style={{ backgroundColor: '#333', color: '#0f0', padding: '10px', borderRadius: '5px', overflow: 'auto' }}>
 {`speech-dispatcher
-# or
+
+or
 sudo systemctl start speech-dispatcher`}
             </pre>
           </li>

@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../contexts/AuthContext';
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
 // ══════════════════════════════════════════════════════════════════════════════
 // AUDIO & SPEECH UTILITIES
@@ -13,9 +13,9 @@ let activeAudio = null;
 
 const speak = (text, onDone) => {
   if (!text || !text.trim()) return;
-  
+
   console.log('🔊 SPEAKING:', text.substring(0, 100) + '...');
-  
+
   if (activeAudio) {
     try { activeAudio.pause(); activeAudio.src = ''; } catch(e) {}
     activeAudio = null;
@@ -23,9 +23,9 @@ const speak = (text, onDone) => {
   window.speechSynthesis?.cancel();
 
   const encoded = encodeURIComponent(text.substring(0, 500));
-  const audio   = new Audio(`${API_URL}/tts/speak?text=${encoded}&lang=en`);
-  activeAudio   = audio;
-  audio.volume  = 1.0;
+  const audio = new Audio(`${API_URL}/tts/speak?text=${encoded}&lang=en`);
+  activeAudio = audio;
+  audio.volume = 1.0;
 
   audio.onended = () => { activeAudio = null; if (onDone) onDone(); };
   audio.onerror = () => {
@@ -65,42 +65,42 @@ const stopSpeaking = () => {
 
 function TakeExam() {
   const { examId } = useParams();
-  const navigate   = useNavigate();
+  const navigate = useNavigate();
   const { getToken, isVisuallyImpaired, userData } = useAuth();
   const isVI = !!(isVisuallyImpaired || userData?.isVisuallyImpaired);
 
   // ─────────────────────────────────────────────────────────────────────────────
   // STATE
   // ─────────────────────────────────────────────────────────────────────────────
-  
-  const [exam,         setExam]         = useState(null);
-  const [questions,    setQuestions]    = useState([]);
-  const [answers,      setAnswers]      = useState({});
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [loading,      setLoading]      = useState(true);
-  const [started,      setStarted]      = useState(false);
-  const [timeLeft,     setTimeLeft]     = useState(0);
-  const [submitting,   setSubmitting]   = useState(false);
 
-  const [isRecording,    setIsRecording]    = useState(false);
+  const [exam, setExam] = useState(null);
+  const [questions, setQuestions] = useState([]);
+  const [answers, setAnswers] = useState({});
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [started, setStarted] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+
+  const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
-  const [voiceStatus,    setVoiceStatus]    = useState('');
-  const [transcript,     setTranscript]     = useState('');
+  const [voiceStatus, setVoiceStatus] = useState('');
+  const [transcript, setTranscript] = useState('');
 
   // ─────────────────────────────────────────────────────────────────────────────
   // REFS
   // ─────────────────────────────────────────────────────────────────────────────
-  
-  const timerRef         = useRef(null);
+
+  const timerRef = useRef(null);
   const mediaRecorderRef = useRef(null);
-  const audioChunksRef   = useRef([]);
-  const streamRef        = useRef(null);
+  const audioChunksRef = useRef([]);
+  const streamRef = useRef(null);
   const submitConfirmRef = useRef(false);
 
   // ─────────────────────────────────────────────────────────────────────────────
   // FETCH EXAM DATA
   // ─────────────────────────────────────────────────────────────────────────────
-  
+
   useEffect(() => {
     const fetchExam = async () => {
       try {
@@ -110,7 +110,7 @@ function TakeExam() {
         console.log('========================================');
         console.log('Exam ID:', examId);
         console.log('API URL:', `${API_URL}/student/exam/${examId}`);
-        
+
         // ✅ FETCH EXAM + QUESTIONS IN ONE CALL
         const response = await axios.get(`${API_URL}/student/exam/${examId}`, {
           headers: { Authorization: `Bearer ${token}` },
@@ -217,7 +217,7 @@ function TakeExam() {
         setLoading(false);
       }
     };
-    
+
     fetchExam();
   }, [examId, getToken, navigate]);
 
@@ -236,9 +236,9 @@ function TakeExam() {
 
   const buildQuestionText = useCallback((q, index) => {
     if (!q) return '';
-    
+
     console.log('🏗️ Building speech for question', index + 1);
-    
+
     let txt = `Question ${index + 1} of ${questions.length}. `;
     txt    += `${q.questionText}. `;
     txt    += `Worth ${q.marks} mark${q.marks !== 1 ? 's' : ''}. `;
@@ -290,17 +290,17 @@ function TakeExam() {
 
   useEffect(() => {
     if (!started || !isVI) return;
-    
+
     const q = getQ(currentIndex);
     if (!q) return;
 
     console.log('🔊 Auto-reading question', currentIndex + 1);
     const fullText = buildQuestionText(q, currentIndex);
-    
+
     const timer = setTimeout(() => {
       speak(fullText);
     }, 600);
-    
+
     return () => { 
       clearTimeout(timer); 
       stopSpeaking(); 
@@ -327,7 +327,7 @@ function TakeExam() {
     setSubmitting(true);
     clearInterval(timerRef.current);
     stopSpeaking();
-    
+
     try {
       const token = await getToken();
       
@@ -411,7 +411,7 @@ function TakeExam() {
 
   useEffect(() => {
     if (!started) return;
-    
+
     timerRef.current = setInterval(() => {
       setTimeLeft(prev => {
         if (prev <= 1) { 
@@ -424,7 +424,7 @@ function TakeExam() {
         return prev - 1;
       });
     }, 1000);
-    
+
     return () => clearInterval(timerRef.current);
   }, [started, submitExam, isVI]);
 
@@ -553,11 +553,11 @@ function TakeExam() {
   // ─────────────────────────────────────────────────────────────────────────────
 
   const handleAnswerChange = useCallback((questionID, value, voiceFeedback = null) => {
-    if (!questionID) { 
-      console.warn('⚠️ handleAnswerChange: no questionID'); 
-      return; 
+    if (!questionID) {
+      console.warn('⚠️ handleAnswerChange: no questionID');
+      return;
     }
-    
+
     console.log('========================================');
     console.log('✅ ANSWER CHANGED');
     console.log('========================================');
@@ -566,15 +566,15 @@ function TakeExam() {
     console.log('Answer Type:', typeof value);
     console.log('Answer Length:', value?.length || 0);
     console.log('========================================\n');
-    
+
     setAnswers(prev => {
       const updated = { ...prev, [questionID]: value || '' };
       console.log('Updated answers object:', updated);
       return updated;
     });
-    
+
     setTranscript(value || '');
-    
+
     if (isVI && voiceFeedback) {
       speak(voiceFeedback);
     }
@@ -594,7 +594,7 @@ function TakeExam() {
   const readOptions = useCallback(() => {
     const q = getQ(currentIndex);
     if (!q) return;
-    
+
     let txt = '';
     if (q.questionType === 'multiple-choice' && q.options?.length) {
       txt = 'The options are: ';
@@ -613,8 +613,8 @@ function TakeExam() {
   }, [currentIndex, getQ]);
 
   const handleBrowserSpeech = useCallback(() => {
-    const q   = getQ(currentIndex);
-    if (!q)   return;
+    const q = getQ(currentIndex);
+    if (!q) return;
     const qID = q.questionID || q.questionId || q._id || q.id;
 
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -651,9 +651,9 @@ function TakeExam() {
 
   useEffect(() => {
     if (!started) return;
-    
+
     console.log('⌨️ Keyboard listener active');
-    
+
     const onKey = (e) => {
       if (['TEXTAREA','INPUT'].includes(e.target.tagName)) return;
       
@@ -807,7 +807,7 @@ function TakeExam() {
       window.removeEventListener('keydown', onKey);
     };
   }, [started, currentIndex, questions, isVI, isRecording,
-      getQ, handleAnswerChange, readCurrentQuestion, readOptions, 
+      getQ, handleAnswerChange, readCurrentQuestion, readOptions,
       startRecording, stopRecording, submitExam]);
 
   // ─────────────────────────────────────────────────────────────────────────────
@@ -868,7 +868,7 @@ function TakeExam() {
   if (!started) return (
     <div style={{ maxWidth:'860px', margin:'40px auto', padding:'28px',
       fontFamily:"'Segoe UI',sans-serif" }}>
-      
+
       {/* HEADER */}
       <div style={{ background:'linear-gradient(135deg,#1a237e,#4a148c)',
         borderRadius:'16px', padding:'28px', color:'#fff', marginBottom:'24px' }}>
@@ -947,10 +947,10 @@ function TakeExam() {
   // RENDER: EXAM IN PROGRESS
   // ══════════════════════════════════════════════════════════════════════════════
 
-  const currentQ  = questions[currentIndex] || null;
-  const qID       = currentQ ? (currentQ.questionID || currentQ.questionId || currentQ._id || currentQ.id || '') : '';
-  const currentA  = qID ? (answers[qID] || '') : '';
-  const answered  = Object.keys(answers).length;
+  const currentQ = questions[currentIndex] || null;
+  const qID = currentQ ? (currentQ.questionID || currentQ.questionId || currentQ._id || currentQ.id || '') : '';
+  const currentA = qID ? (answers[qID] || '') : '';
+  const answered = Object.keys(answers).length;
 
   if (!currentQ || !qID) {
     return (

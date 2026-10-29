@@ -5,12 +5,12 @@ import { ref, get } from 'firebase/database';
 import { database } from '../config/firebase';
 
 function Login() {
-  const [email,    setEmail]    = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error,    setError]    = useState('');
-  const [loading,  setLoading]  = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const { login, currentUser } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -19,11 +19,9 @@ function Login() {
     setLoading(true);
 
     try {
-      // Step 1: Login with Firebase
       const userCredential = await login(email, password);
       const user = userCredential.user;
 
-      // Step 2: Get user role from database
       const userRef  = ref(database, `users/${user.uid}`);
       const snapshot = await get(userRef);
 
@@ -36,7 +34,6 @@ function Login() {
       const userData = snapshot.val();
       const role     = userData.role;
 
-      // Step 3: Speak feedback
       if ('speechSynthesis' in window) {
         const msg = new SpeechSynthesisUtterance(
           `Login successful. Welcome ${userData.name || ''}!`
@@ -44,13 +41,11 @@ function Login() {
         window.speechSynthesis.speak(msg);
       }
 
-      // Step 4: Redirect based on role
       if (role === 'admin') {
         navigate('/admin-dashboard', { replace: true });
       } else if (role === 'instructor') {
         navigate('/instructor-dashboard', { replace: true });
       } else if (role === 'student') {
-        // Students go directly to their exam list
         navigate('/my-exams', { replace: true });
       } else {
         navigate('/', { replace: true });
@@ -74,8 +69,9 @@ function Login() {
     <div style={{
       minHeight: '100vh',
       background: 'linear-gradient(135deg, #1a237e 0%, #4a148c 100%)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      padding: '20px', fontFamily: "'Segoe UI', Arial, sans-serif",
+      display: 'flex', alignItems: 'center',
+      justifyContent: 'center', padding: '20px',
+      fontFamily: "'Segoe UI', Arial, sans-serif",
     }}>
       <div style={{
         backgroundColor: '#fff', borderRadius: '16px',
@@ -83,11 +79,38 @@ function Login() {
         boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
       }}>
 
-        {/* Logo */}
+        {/* ── Dilla University Logo ── */}
         <div style={{ textAlign: 'center', marginBottom: '30px' }}>
-          <div style={{ fontSize: '60px', marginBottom: '10px' }}>♿📚</div>
-          <h1 style={{ margin: '0 0 6px', color: '#1a237e',
-                       fontSize: '26px', fontWeight: '900' }}>
+          <div style={{
+            width: '90px',
+            height: '90px',
+            borderRadius: '50%',
+            border: '4px solid #1a237e',
+            boxShadow: '0 0 20px rgba(26,35,126,0.3)',
+            overflow: 'hidden',
+            backgroundColor: '#fff',
+            margin: '0 auto 10px',
+          }}>
+            <img
+              src="/logo.png"
+              alt="Dilla University Logo"
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              onError={(e) => { e.target.style.display = 'none'; }}
+            />
+          </div>
+          <p style={{
+            margin: '0 0 4px',
+            color: '#1a237e',
+            fontSize: '16px',
+            fontWeight: 'bold',
+            letterSpacing: '1px',
+          }}>
+            🎓 Dilla University
+          </p>
+          <h1 style={{
+            margin: '0 0 6px', color: '#1a237e',
+            fontSize: '24px', fontWeight: '900',
+          }}>
             Accessible Exam System
           </h1>
           <p style={{ margin: 0, color: '#666', fontSize: '15px' }}>
@@ -129,8 +152,8 @@ function Login() {
                 outline: 'none', boxSizing: 'border-box',
                 transition: 'border-color 0.2s',
               }}
-              onFocus={(e) => e.target.style.borderColor = '#1a237e'}
-              onBlur={(e)  => e.target.style.borderColor = '#ddd'}
+              onFocus={(e) => (e.target.style.borderColor = '#1a237e')}
+              onBlur={(e)  => (e.target.style.borderColor = '#ddd')}
             />
           </div>
 
@@ -154,8 +177,8 @@ function Login() {
                 outline: 'none', boxSizing: 'border-box',
                 transition: 'border-color 0.2s',
               }}
-              onFocus={(e) => e.target.style.borderColor = '#1a237e'}
-              onBlur={(e)  => e.target.style.borderColor = '#ddd'}
+              onFocus={(e) => (e.target.style.borderColor = '#1a237e')}
+              onBlur={(e)  => (e.target.style.borderColor = '#ddd')}
             />
           </div>
 
@@ -176,7 +199,6 @@ function Login() {
           </button>
         </form>
 
-        {/* Divider */}
         <div style={{
           display: 'flex', alignItems: 'center',
           margin: '25px 0', gap: '10px',
@@ -186,7 +208,6 @@ function Login() {
           <div style={{ flex: 1, height: '1px', backgroundColor: '#e0e0e0' }} />
         </div>
 
-        {/* Register link */}
         <p style={{ textAlign: 'center', margin: 0, fontSize: '16px' }}>
           Don't have an account?{' '}
           <Link to="/register" style={{
@@ -196,7 +217,6 @@ function Login() {
           </Link>
         </p>
 
-        {/* Back to welcome */}
         <p style={{ textAlign: 'center', marginTop: '12px', fontSize: '14px' }}>
           <Link to="/" style={{ color: '#999', textDecoration: 'none' }}>
             ← Back to Welcome Page
